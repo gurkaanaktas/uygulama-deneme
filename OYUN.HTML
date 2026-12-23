@@ -1,0 +1,1902 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Şeker Şöleni — Buz Kırma &amp; Seviye Yükseltme</title>
+  <style>
+    :root {
+      --bg-1: #1a0b2e;
+      --bg-2: #3b125e;
+      --bg-3: #ff2e93;
+      --panel-bg: rgba(25, 11, 46, 0.74);
+      --panel-border: rgba(255, 255, 255, 0.22);
+      --text-main: #ffffff;
+      --text-soft: rgba(255, 255, 255, 0.8);
+      --accent-gold: #ffd166;
+      --accent-mint: #06d6a0;
+      --accent-ice: #8ef0ff;
+      --cell-size: 56px;
+      --gap: 6px;
+      --shadow-glow: 0 20px 50px rgba(0, 0, 0, 0.48);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      min-height: 100dvh;
+      color: var(--text-main);
+      background: linear-gradient(135deg, #160829 0%, #38105c 45%, #7c1868 100%);
+      overflow-x: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      position: relative;
+    }
+
+    /* Canlı Arka Plan Işıkları ve Süzülen Şekerler */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(70px);
+      opacity: 0.55;
+      animation: floatOrb 12s ease-in-out infinite alternate;
+    }
+
+    .orb.one {
+      width: 340px;
+      height: 340px;
+      background: #ff2e93;
+      top: -80px;
+      left: -80px;
+    }
+
+    .orb.two {
+      width: 380px;
+      height: 380px;
+      background: #00d4ff;
+      bottom: -100px;
+      right: -90px;
+      animation-delay: -4s;
+    }
+
+    .orb.three {
+      width: 260px;
+      height: 260px;
+      background: #ffd166;
+      top: 40%;
+      left: 55%;
+      opacity: 0.32;
+      animation-delay: -8s;
+    }
+
+    @keyframes floatOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(35px, -30px) scale(1.15); }
+    }
+
+    .floating-candy {
+      position: absolute;
+      bottom: -80px;
+      border-radius: 28% 72% 65% 35% / 38% 36% 64% 62%;
+      opacity: 0.22;
+      animation: riseCandy linear infinite;
+      box-shadow: inset -6px -6px 14px rgba(0, 0, 0, 0.25), inset 6px 6px 14px rgba(255, 255, 255, 0.55);
+    }
+
+    @keyframes riseCandy {
+      0% {
+        transform: translateY(0) rotate(0deg) scale(0.9);
+        opacity: 0;
+      }
+      15% { opacity: 0.26; }
+      85% { opacity: 0.26; }
+      100% {
+        transform: translateY(-115dvh) rotate(360deg) scale(1.1);
+        opacity: 0;
+      }
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 560px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Giriş Ekranı */
+    .start-screen {
+      background: var(--panel-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--panel-border);
+      border-radius: 28px;
+      padding: 28px 22px;
+      box-shadow: var(--shadow-glow);
+      text-align: center;
+      animation: popIn 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .start-screen.hidden {
+      display: none;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(18px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(255, 46, 147, 0.28), rgba(0, 212, 255, 0.28));
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      color: var(--accent-gold);
+      margin-bottom: 12px;
+    }
+
+    .hero-title {
+      font-size: clamp(2.1rem, 6vw, 3rem);
+      font-weight: 900;
+      line-height: 1.08;
+      background: linear-gradient(90deg, #fff 0%, #ffd166 38%, #ff66b3 72%, #5ce1e6 100%);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: shineText 5s linear infinite;
+      margin-bottom: 10px;
+    }
+
+    @keyframes shineText {
+      to { background-position: 200% center; }
+    }
+
+    .hero-sub {
+      color: var(--text-soft);
+      font-size: 0.96rem;
+      line-height: 1.5;
+      max-width: 460px;
+      margin: 0 auto 22px;
+    }
+
+    .showcase-row {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+
+    .demo-candy {
+      width: 48px;
+      height: 48px;
+      border-radius: 16px;
+      display: grid;
+      place-items: center;
+      font-size: 1.35rem;
+      font-weight: 900;
+      color: #fff;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.3), inset 0 3px 6px rgba(255, 255, 255, 0.65);
+      animation: bounceCandy 2.4s ease-in-out infinite;
+    }
+
+    .demo-candy:nth-child(2) { animation-delay: 0.15s; }
+    .demo-candy:nth-child(3) { animation-delay: 0.3s; }
+    .demo-candy:nth-child(4) { animation-delay: 0.45s; }
+    .demo-candy:nth-child(5) { animation-delay: 0.6s; }
+    .demo-candy:nth-child(6) { animation-delay: 0.75s; }
+
+    @keyframes bounceCandy {
+      0%, 100% { transform: translateY(0) rotate(-3deg); }
+      50% { transform: translateY(-8px) rotate(3deg); }
+    }
+
+    .level-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    @media (max-width: 500px) {
+      .level-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .level-card {
+      background: rgba(255, 255, 255, 0.06);
+      border: 2px solid rgba(255, 255, 255, 0.14);
+      border-radius: 20px;
+      padding: 14px 12px;
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+      text-align: left;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .level-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(255, 255, 255, 0.4);
+      background: rgba(255, 255, 255, 0.11);
+    }
+
+    .level-card.selected {
+      border-color: var(--accent-gold);
+      background: linear-gradient(160deg, rgba(255, 209, 102, 0.2), rgba(255, 46, 147, 0.18));
+      box-shadow: 0 10px 24px rgba(255, 209, 102, 0.22);
+    }
+
+    .level-tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      padding: 3px 8px;
+      border-radius: 8px;
+      margin-bottom: 6px;
+    }
+
+    .level-card[data-level="easy"] .level-tag {
+      background: rgba(6, 214, 160, 0.22);
+      color: #6ef7cf;
+    }
+
+    .level-card[data-level="medium"] .level-tag {
+      background: rgba(255, 209, 102, 0.22);
+      color: #ffe08a;
+    }
+
+    .level-card[data-level="hard"] .level-tag {
+      background: rgba(255, 77, 141, 0.25);
+      color: #ff9ec2;
+    }
+
+    .level-name {
+      font-size: 1.08rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .level-meta {
+      font-size: 0.8rem;
+      color: var(--text-soft);
+      line-height: 1.38;
+    }
+
+    .start-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      background: linear-gradient(90deg, #ff2e93, #ff7b00, #ffd166);
+      background-size: 200% auto;
+      color: #180828;
+      font-weight: 900;
+      font-size: 1.05rem;
+      border: none;
+      border-radius: 16px;
+      padding: 14px 32px;
+      cursor: pointer;
+      box-shadow: 0 10px 26px rgba(255, 46, 147, 0.45);
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+      animation: shineText 4s linear infinite;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 14px 32px rgba(255, 46, 147, 0.6);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.92rem;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 14px;
+      padding: 10px 16px;
+      cursor: pointer;
+      transition: background 0.18s ease, transform 0.15s ease;
+    }
+
+    .btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.18);
+      transform: translateY(-1px);
+    }
+
+    /* Oyun Ekranı */
+    .game-screen {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      animation: popIn 0.35s ease;
+    }
+
+    .game-screen.active {
+      display: flex;
+    }
+
+    .hud-panel {
+      background: var(--panel-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--panel-border);
+      border-radius: 22px;
+      padding: 12px 15px;
+      box-shadow: var(--shadow-glow);
+    }
+
+    .hud-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .mode-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+
+    .hud-controls {
+      display: flex;
+      gap: 8px;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    @media (max-width: 440px) {
+      .stats-row {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .stat-box {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 14px;
+      padding: 7px 8px;
+      text-align: center;
+    }
+
+    .stat-label {
+      font-size: 0.67rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-soft);
+      font-weight: 700;
+    }
+
+    .stat-value {
+      font-size: 1.12rem;
+      font-weight: 900;
+      color: #fff;
+      margin-top: 2px;
+    }
+
+    .stat-value.gold { color: var(--accent-gold); }
+    .stat-value.mint { color: var(--accent-mint); }
+    .stat-value.ice { color: var(--accent-ice); }
+
+    .mission-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--accent-ice);
+      margin-bottom: 7px;
+      padding: 0 2px;
+    }
+
+    .progress-wrap {
+      width: 100%;
+      height: 11px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #38bdf8, #8ef0ff, #ffd166, #ff2e93);
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .status-banner {
+      min-height: 24px;
+      text-align: center;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--accent-gold);
+    }
+
+    /* Oyun Tahtası */
+    .board-frame {
+      background: rgba(18, 7, 35, 0.86);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      border-radius: 26px;
+      padding: 12px;
+      box-shadow: var(--shadow-glow);
+      position: relative;
+      margin: 0 auto;
+    }
+
+    .board {
+      display: grid;
+      grid-template-columns: repeat(8, var(--cell-size));
+      grid-template-rows: repeat(8, var(--cell-size));
+      gap: var(--gap);
+      position: relative;
+      touch-action: none;
+    }
+
+    .fx-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 12;
+      overflow: visible;
+    }
+
+    .shockwave {
+      position: absolute;
+      width: var(--cell-size);
+      height: var(--cell-size);
+      border-radius: 50%;
+      border: 3px solid #fff;
+      box-shadow: 0 0 18px rgba(255, 255, 255, 0.9), inset 0 0 12px rgba(255, 255, 255, 0.5);
+      transform: translate(-50%, -50%) scale(0.35);
+      opacity: 1;
+      animation: shockwaveOut 0.44s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes shockwaveOut {
+      0% {
+        transform: translate(-50%, -50%) scale(0.35);
+        opacity: 1;
+      }
+      100% {
+        transform: translate(-50%, -50%) scale(1.75);
+        opacity: 0;
+      }
+    }
+
+    .spark {
+      position: absolute;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      box-shadow: 0 0 10px currentColor;
+      transform: translate(-50%, -50%) scale(1);
+      animation: sparkFly 0.48s cubic-bezier(0.18, 0.89, 0.32, 1.28) forwards;
+    }
+
+    @keyframes sparkFly {
+      0% {
+        transform: translate(-50%, -50%) scale(1.15);
+        opacity: 1;
+      }
+      100% {
+        transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0);
+        opacity: 0;
+      }
+    }
+
+    .cell {
+      width: var(--cell-size);
+      height: var(--cell-size);
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.2s ease;
+      overflow: visible;
+    }
+
+    /* Çok Daha Belirgin Buz Katmanları */
+    .cell.ice-1 {
+      border-radius: 16px;
+      border: 2.5px solid #aeefff;
+      background: rgba(110, 226, 255, 0.22);
+      box-shadow:
+        inset 0 0 14px rgba(186, 248, 255, 0.85),
+        0 0 12px rgba(76, 201, 240, 0.45);
+    }
+
+    .cell.ice-1::before {
+      content: "❖";
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+      display: flex;
+      align-items: flex-start;
+      justify-content: flex-end;
+      padding: 2px 5px;
+      font-size: calc(var(--cell-size) * 0.22);
+      color: #ffffff;
+      text-shadow: 0 0 6px #0284c7, 0 1px 3px rgba(0, 0, 0, 0.7);
+      border-radius: inherit;
+      background:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.58) 0%, rgba(125, 211, 252, 0.28) 48%, rgba(224, 242, 254, 0.52) 100%),
+        repeating-linear-gradient(
+          45deg,
+          rgba(255, 255, 255, 0.22) 0px,
+          rgba(255, 255, 255, 0.22) 2px,
+          transparent 2px,
+          transparent 11px
+        );
+    }
+
+    .cell.ice-2 {
+      border-radius: 16px;
+      border: 3px solid #ffffff;
+      background: rgba(56, 189, 248, 0.36);
+      box-shadow:
+        inset 0 0 18px rgba(224, 242, 254, 0.95),
+        0 0 16px rgba(125, 211, 252, 0.72);
+    }
+
+    .cell.ice-2::before {
+      content: "❄2";
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      padding: 2px 5px;
+      font-size: calc(var(--cell-size) * 0.21);
+      font-weight: 900;
+      color: #082f49;
+      background: rgba(224, 242, 254, 0.88);
+      border-radius: inherit;
+      box-shadow:
+        inset 0 0 22px rgba(255, 255, 255, 0.9),
+        inset 0 0 0 2px rgba(186, 230, 253, 0.95);
+      clip-path: inset(0 round 14px);
+    }
+
+    .cell.ice-2::after {
+      content: "";
+      position: absolute;
+      inset: -2px;
+      z-index: 2;
+      pointer-events: none;
+      border-radius: inherit;
+      border: 2px dashed rgba(255, 255, 255, 0.9);
+      background: linear-gradient(
+        -45deg,
+        transparent 38%,
+        rgba(255, 255, 255, 0.78) 49%,
+        rgba(255, 255, 255, 0.78) 51%,
+        transparent 62%
+      );
+    }
+
+    .cell.ice-cracked {
+      animation: iceCrack 0.32s ease;
+    }
+
+    @keyframes iceCrack {
+      0% { transform: scale(1); filter: brightness(1.5); }
+      45% { transform: scale(1.1); filter: brightness(2.1); }
+      100% { transform: scale(1); filter: brightness(1); }
+    }
+
+    .cell.selected {
+      transform: scale(1.06);
+      z-index: 5;
+      box-shadow: 0 0 0 3px #fff, 0 0 22px rgba(255, 255, 255, 0.75);
+    }
+
+    .cell.dragging-cell {
+      z-index: 9;
+    }
+
+    .cell.shake {
+      animation: invalidShake 0.28s ease;
+    }
+
+    @keyframes invalidShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+
+    .candy {
+      width: 82%;
+      height: 82%;
+      border-radius: 34% 66% 62% 38% / 40% 38% 62% 60%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: calc(var(--cell-size) * 0.35);
+      font-weight: 900;
+      color: #fff;
+      text-shadow: 0 2px 5px rgba(0, 0, 0, 0.38);
+      position: relative;
+      z-index: 1;
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+      box-shadow:
+        inset -4px -5px 10px rgba(0, 0, 0, 0.28),
+        inset 4px 5px 10px rgba(255, 255, 255, 0.65),
+        0 6px 14px rgba(0, 0, 0, 0.32);
+      will-change: transform;
+    }
+
+    .candy.live-drag {
+      transition: none !important;
+      z-index: 15;
+      box-shadow:
+        0 14px 28px rgba(0, 0, 0, 0.5),
+        0 0 0 2.5px rgba(255, 255, 255, 0.9),
+        inset 4px 5px 10px rgba(255, 255, 255, 0.75);
+    }
+
+    .candy::after {
+      content: "";
+      position: absolute;
+      top: 15%;
+      left: 20%;
+      width: 28%;
+      height: 16%;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.72);
+      transform: rotate(-28deg);
+      pointer-events: none;
+    }
+
+    .candy.striped-h {
+      background-image: repeating-linear-gradient(
+        0deg,
+        rgba(255, 255, 255, 0) 0px,
+        rgba(255, 255, 255, 0) 6px,
+        rgba(255, 255, 255, 0.82) 6px,
+        rgba(255, 255, 255, 0.82) 10px
+      ) !important;
+      box-shadow:
+        0 0 0 2px rgba(255, 255, 255, 0.88),
+        0 6px 16px rgba(0, 0, 0, 0.4);
+    }
+
+    .candy.striped-v {
+      background-image: repeating-linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0) 0px,
+        rgba(255, 255, 255, 0) 6px,
+        rgba(255, 255, 255, 0.82) 6px,
+        rgba(255, 255, 255, 0.82) 10px
+      ) !important;
+      box-shadow:
+        0 0 0 2px rgba(255, 255, 255, 0.88),
+        0 6px 16px rgba(0, 0, 0, 0.4);
+    }
+
+    .candy.rainbow {
+      border-radius: 50%;
+      background: conic-gradient(
+        #ff1e56,
+        #ff9f1c,
+        #ffe066,
+        #06d6a0,
+        #4cc9f0,
+        #c77dff,
+        #ff1e56
+      ) !important;
+      box-shadow:
+        0 0 0 2.5px #ffffff,
+        0 0 18px rgba(255, 255, 255, 0.85);
+      animation: spinRainbow 4s linear infinite;
+    }
+
+    @keyframes spinRainbow {
+      to { transform: rotate(360deg); }
+    }
+
+    .candy.popping {
+      transform: scale(1.55) rotate(22deg);
+      opacity: 0;
+      filter: brightness(1.8);
+    }
+
+    .candy.dropping {
+      animation: dropIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes dropIn {
+      from { transform: translateY(-28px) scale(0.82); opacity: 0.4; }
+      to { transform: translateY(0) scale(1); opacity: 1; }
+    }
+
+    /* 6 Canlı Şeker Rengi */
+    .c-0 { background-color: #ff2e73; background-image: linear-gradient(145deg, #ff6b9d, #ff1e56); }
+    .c-1 { background-color: #2563eb; background-image: linear-gradient(145deg, #4cc9f0, #2563eb); }
+    .c-2 { background-color: #ff9f1c; background-image: linear-gradient(145deg, #ffe066, #ff9f1c); }
+    .c-3 { background-color: #06b68b; background-image: linear-gradient(145deg, #5ef2b8, #06b68b); }
+    .c-4 { background-color: #7b2cbf; background-image: linear-gradient(145deg, #c77dff, #7b2cbf); }
+    .c-5 { background-color: #f43f5e; background-image: linear-gradient(145deg, #ff9a5a, #f43f5e); }
+
+    /* Bitiş / Seviye Atlama Modalı */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      background: rgba(10, 4, 20, 0.76);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .modal-backdrop.show {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 400px;
+      background: linear-gradient(160deg, #2b104a, #170829);
+      border: 1px solid rgba(255, 255, 255, 0.26);
+      border-radius: 26px;
+      padding: 26px 22px;
+      text-align: center;
+      box-shadow: var(--shadow-glow);
+      animation: popIn 0.3s ease;
+    }
+
+    .modal-title {
+      font-size: 1.7rem;
+      font-weight: 900;
+      margin-bottom: 8px;
+    }
+
+    .modal-desc {
+      color: var(--text-soft);
+      font-size: 0.94rem;
+      line-height: 1.52;
+      margin-bottom: 20px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 520px) {
+      :root {
+        --cell-size: min(9.8vw, 44px);
+        --gap: 4px;
+      }
+      .board-frame {
+        padding: 8px;
+        border-radius: 20px;
+      }
+      .cell {
+        border-radius: 11px;
+      }
+      .cell.ice-1, .cell.ice-2 {
+        border-radius: 11px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-bg" id="ambientBg">
+    <div class="orb one"></div>
+    <div class="orb two"></div>
+    <div class="orb three"></div>
+  </div>
+
+  <main class="app-shell">
+    <!-- CANLI GİRİŞ EKRANI -->
+    <section class="start-screen" id="startScreen">
+      <div class="badge-pill">❄️ BUZ KIRMA &amp; KADEMELİ SEVİYE ARENASI</div>
+      <h1 class="hero-title">Şeker Şöleni</h1>
+      <p class="hero-sub">
+        Toplarını kaydırarak hareket ettir, eşleşmelerle patlama efekti yarat ve <strong>buzların hepsini parçalayarak seviye yükselt</strong>!
+      </p>
+
+      <div class="showcase-row" aria-hidden="true">
+        <div class="demo-candy c-0 striped-h">★</div>
+        <div class="demo-candy c-1 striped-v">◆</div>
+        <div class="demo-candy rainbow">✺</div>
+        <div class="demo-candy c-3">✿</div>
+        <div class="demo-candy c-4">▲</div>
+        <div class="demo-candy c-5">♥</div>
+      </div>
+
+      <div class="level-grid" id="levelGrid">
+        <button type="button" class="level-card selected" data-level="easy">
+          <span class="level-tag">Basit Mod</span>
+          <div class="level-name">Tatlı Başlangıç</div>
+          <div class="level-meta">Kademeli Zorlaşır • 26 Hamle<br />6 Buz • Seviye Atlar</div>
+        </button>
+
+        <button type="button" class="level-card" data-level="medium">
+          <span class="level-tag">Orta Seviye</span>
+          <div class="level-name">Buzlu Fırtına</div>
+          <div class="level-meta">5 Renk • 25 Hamle<br />12 Buz • Seviye Atlar</div>
+        </button>
+
+        <button type="button" class="level-card" data-level="hard">
+          <span class="level-tag">Zor Seviye</span>
+          <div class="level-name">Karamel Buzulu</div>
+          <div class="level-meta">6 Renk • 23 Hamle<br />Çift Kat Buz • Seviye Atlar</div>
+        </button>
+      </div>
+
+      <div class="start-actions">
+        <button type="button" class="btn-primary" id="playBtn">Oyuna Başla</button>
+        <button type="button" class="btn-ghost" id="soundToggleBtnStart">🔊 Ses: Açık</button>
+      </div>
+    </section>
+
+    <!-- OYUN EKRANI -->
+    <section class="game-screen" id="gameScreen">
+      <div class="hud-panel">
+        <div class="hud-top">
+          <span class="mode-pill" id="modeBadge">🍬 Basit Mod • Lv.1</span>
+          <div class="hud-controls">
+            <button type="button" class="btn-ghost" id="soundToggleBtnGame">🔊</button>
+            <button type="button" class="btn-ghost" id="restartBtn">Yeniden</button>
+            <button type="button" class="btn-ghost" id="menuBtn">Menü</button>
+          </div>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat-box">
+            <div class="stat-label">Puan</div>
+            <div class="stat-value gold" id="scoreVal">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Hedef Puan</div>
+            <div class="stat-value mint" id="targetVal">1200</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Kalan Buz</div>
+            <div class="stat-value ice" id="iceVal">6</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Hamle</div>
+            <div class="stat-value" id="movesVal">26</div>
+          </div>
+        </div>
+
+        <div class="mission-strip">
+          <span id="missionText">❄️ Buzların Hepsini Parçala, Seviye Yükselt!</span>
+          <span id="stageText">Seviye 1</span>
+        </div>
+
+        <div class="progress-wrap">
+          <div class="progress-bar" id="progressBar"></div>
+        </div>
+      </div>
+
+      <div class="status-banner" id="statusBanner">Buzların hepsini parçala, seviye yükselt!</div>
+
+      <div class="board-frame">
+        <div class="board" id="board" role="grid" aria-label="Şeker eşleştirme tahtası">
+          <div class="fx-layer" id="fxLayer"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- SEVİYE YÜKSELT / BİTİŞ MODALI -->
+  <div class="modal-backdrop" id="endModal">
+    <div class="modal-card">
+      <div class="modal-title" id="modalTitle">Seviye Yükseltildi!</div>
+      <p class="modal-desc" id="modalDesc">Tüm buzlar parçalandı!</p>
+      <div class="modal-actions" id="modalActions">
+        <button type="button" class="btn-primary" id="nextLevelBtn">Sonraki Seviye</button>
+        <button type="button" class="btn-ghost" id="changeLevelBtn">Seviye Seç</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const BOARD_SIZE = 8;
+
+    const BASE_ICE_PATTERNS = {
+      easy: [
+        [0, 0, 0, 0, 0, 0, 0, 0],
+        [0, 0, 0, 0, 0, 0, 0, 0],
+        [0, 0, 0, 1, 1, 0, 0, 0],
+        [0, 0, 1, 0, 0, 1, 0, 0],
+        [0, 0, 1, 0, 0, 1, 0, 0],
+        [0, 0, 0, 0, 0, 0, 0, 0],
+        [0, 0, 0, 0, 0, 0, 0, 0],
+        [0, 0, 0, 0, 0, 0, 0, 0]
+      ],
+      medium: [
+        [0, 0, 0, 0, 0, 0, 0, 0],
+        [0, 0, 1, 0, 0, 1, 0, 0],
+        [0, 1, 0, 1, 1, 0, 1, 0],
+        [0, 0, 1, 0, 0, 1, 0, 0],
+        [0, 0, 1, 0, 0, 1, 0, 0],
+        [0, 1, 0, 1, 1, 0, 1, 0],
+        [0, 0, 1, 0, 0, 1, 0, 0],
+        [0, 0, 0, 0, 0, 0, 0, 0]
+      ],
+      hard: [
+        [0, 0, 1, 0, 0, 1, 0, 0],
+        [0, 1, 2, 1, 1, 2, 1, 0],
+        [1, 2, 0, 0, 0, 0, 2, 1],
+        [0, 1, 0, 2, 2, 0, 1, 0],
+        [0, 1, 0, 2, 2, 0, 1, 0],
+        [1, 2, 0, 0, 0, 0, 2, 1],
+        [0, 1, 2, 1, 1, 2, 1, 0],
+        [0, 0, 1, 0, 0, 1, 0, 0]
+      ]
+    };
+
+    const LEVEL_BASE = {
+      easy: {
+        id: "easy",
+        name: "Basit Mod",
+        colors: 4,
+        moves: 26,
+        target: 1100
+      },
+      medium: {
+        id: "medium",
+        name: "Orta Seviye",
+        colors: 5,
+        moves: 25,
+        target: 2100
+      },
+      hard: {
+        id: "hard",
+        name: "Zor Seviye",
+        colors: 6,
+        moves: 23,
+        target: 3200
+      }
+    };
+
+    const CANDY_GLYPHS = ["★", "◆", "●", "✿", "▲", "♥"];
+    const CANDY_FX_COLORS = ["#ff3b82", "#38bdf8", "#fbbf24", "#10b981", "#c084fc", "#fb7185"];
+
+    let selectedLevel = "easy";
+    let stageLevel = 1;
+    let currentTarget = 1100;
+    let currentColors = 4;
+    let grid = [];
+    let iceGrid = [];
+    let score = 0;
+    let movesLeft = 26;
+    let isBusy = false;
+    let selectedCell = null;
+    let dragState = null;
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    const startScreen = document.getElementById("startScreen");
+    const gameScreen = document.getElementById("gameScreen");
+    const boardEl = document.getElementById("board");
+    const fxLayer = document.getElementById("fxLayer");
+    const scoreVal = document.getElementById("scoreVal");
+    const targetVal = document.getElementById("targetVal");
+    const iceVal = document.getElementById("iceVal");
+    const movesVal = document.getElementById("movesVal");
+    const missionText = document.getElementById("missionText");
+    const stageText = document.getElementById("stageText");
+    const progressBar = document.getElementById("progressBar");
+    const modeBadge = document.getElementById("modeBadge");
+    const statusBanner = document.getElementById("statusBanner");
+    const endModal = document.getElementById("endModal");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalDesc = document.getElementById("modalDesc");
+    const modalActions = document.getElementById("modalActions");
+
+    function createFloatingCandies() {
+      const container = document.getElementById("ambientBg");
+      const palette = [
+        "linear-gradient(145deg, #ff6b9d, #ff1e56)",
+        "linear-gradient(145deg, #4cc9f0, #2563eb)",
+        "linear-gradient(145deg, #ffe066, #ff9f1c)",
+        "linear-gradient(145deg, #5ef2b8, #06b68b)",
+        "linear-gradient(145deg, #c77dff, #7b2cbf)"
+      ];
+
+      for (let i = 0; i < 14; i++) {
+        const el = document.createElement("div");
+        el.className = "floating-candy";
+        const size = 26 + Math.random() * 34;
+        el.style.width = `${size}px`;
+        el.style.height = `${size}px`;
+        el.style.left = `${Math.random() * 100}%`;
+        el.style.background = palette[i % palette.length];
+        el.style.animationDuration = `${11 + Math.random() * 12}s`;
+        el.style.animationDelay = `${-Math.random() * 16}s`;
+        container.appendChild(el);
+      }
+    }
+
+    function playTone(freq = 520, duration = 0.11, type = "sine", delay = 0) {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+        const now = audioCtx.currentTime + delay;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + duration);
+      } catch (_) {}
+    }
+
+    function updateSoundButtons() {
+      const label = soundEnabled ? "🔊 Ses: Açık" : "🔇 Ses: Kapalı";
+      document.getElementById("soundToggleBtnStart").textContent = label;
+      document.getElementById("soundToggleBtnGame").textContent = soundEnabled ? "🔊" : "🔇";
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      updateSoundButtons();
+      if (soundEnabled) playTone(660, 0.1, "triangle");
+    }
+
+    function randomColor(numColors = currentColors) {
+      return Math.floor(Math.random() * numColors);
+    }
+
+    function makeCandy(color, special = null) {
+      return { color, special };
+    }
+
+    // Seviye yükseldikçe özellikle Basit modda oyunu kademeli zorlaştırır
+    function buildStageConfig(levelKey, stage) {
+      const base = LEVEL_BASE[levelKey];
+      const iceMatrix = BASE_ICE_PATTERNS[levelKey].map((row) => [...row]);
+
+      let colors = base.colors;
+      let moves = base.moves;
+      let target = base.target;
+
+      if (levelKey === "easy") {
+        // Basit modda her seviyede hedef puan ve zorluk kademeli artar
+        target = Math.round(base.target + (stage - 1) * 550);
+        moves = Math.max(18, base.moves - (stage - 1) * 2);
+        if (stage >= 2) {
+          colors = 5;
+          iceMatrix[1][3] = 1;
+          iceMatrix[1][4] = 1;
+          iceMatrix[6][3] = 1;
+          iceMatrix[6][4] = 1;
+        }
+        if (stage >= 3) {
+          colors = 6;
+          iceMatrix[2][2] = 2;
+          iceMatrix[2][5] = 2;
+          iceMatrix[4][2] = 2;
+          iceMatrix[4][5] = 2;
+        }
+        if (stage >= 4) {
+          iceMatrix[3][3] = 2;
+          iceMatrix[3][4] = 2;
+          iceMatrix[4][3] = 2;
+          iceMatrix[4][4] = 2;
+        }
+      } else {
+        target = Math.round(base.target + (stage - 1) * 750);
+        moves = Math.max(17, base.moves - (stage - 1));
+        if (stage >= 2) {
+          const extraCoords = [
+            [1, 3], [1, 4], [6, 3], [6, 4], [3, 3], [4, 4]
+          ];
+          for (const [r, c] of extraCoords) {
+            iceMatrix[r][c] = Math.min(2, iceMatrix[r][c] + 1);
+          }
+        }
+        if (stage >= 3) {
+          for (let r = 1; r < BOARD_SIZE - 1; r++) {
+            for (let c = 1; c < BOARD_SIZE - 1; c++) {
+              if ((r + c) % 3 === 0 && iceMatrix[r][c] === 0) {
+                iceMatrix[r][c] = 1;
+              }
+            }
+          }
+        }
+      }
+
+      return { colors, moves, target, iceMatrix };
+    }
+
+    function getRemainingIceCount() {
+      let total = 0;
+      for (let r = 0; r < BOARD_SIZE; r++) {
+        for (let c = 0; c < BOARD_SIZE; c++) {
+          total += iceGrid[r][c];
+        }
+      }
+      return total;
+    }
+
+    function initBoardData(numColors) {
+      const newGrid = Array.from({ length: BOARD_SIZE }, () => Array(BOARD_SIZE).fill(null));
+      for (let r = 0; r < BOARD_SIZE; r++) {
+        for (let c = 0; c < BOARD_SIZE; c++) {
+          let color;
+          do {
+            color = randomColor(numColors);
+          } while (
+            (c >= 2 && newGrid[r][c - 1]?.color === color && newGrid[r][c - 2]?.color === color) ||
+            (r >= 2 && newGrid[r - 1][c]?.color === color && newGrid[r - 2][c]?.color === color)
+          );
+          newGrid[r][c] = makeCandy(color, null);
+        }
+      }
+      return newGrid;
+    }
+
+    function analyzeMatches(currentGrid = grid) {
+      const matchedSet = new Set();
+      const creations = [];
+
+      for (let r = 0; r < BOARD_SIZE; r++) {
+        let runStart = 0;
+        for (let c = 1; c <= BOARD_SIZE; c++) {
+          const prev = currentGrid[r][c - 1];
+          const curr = c < BOARD_SIZE ? currentGrid[r][c] : null;
+          const same = prev && curr && prev.special !== "rainbow" && curr.special !== "rainbow" && prev.color === curr.color;
+          if (!same) {
+            const runLen = c - runStart;
+            if (prev && prev.special !== "rainbow" && runLen >= 3) {
+              for (let k = runStart; k < c; k++) {
+                matchedSet.add(`${r},${k}`);
+              }
+              if (runLen >= 5) {
+                const midC = runStart + Math.floor(runLen / 2);
+                creations.push({ r, c: midC, color: prev.color, special: "rainbow" });
+              } else if (runLen === 4) {
+                const midC = runStart + 1;
+                creations.push({ r, c: midC, color: prev.color, special: "striped-v" });
+              }
+            }
+            runStart = c;
+          }
+        }
+      }
+
+      for (let c = 0; c < BOARD_SIZE; c++) {
+        let runStart = 0;
+        for (let r = 1; r <= BOARD_SIZE; r++) {
+          const prev = currentGrid[r - 1][c];
+          const curr = r < BOARD_SIZE ? currentGrid[r][c] : null;
+          const same = prev && curr && prev.special !== "rainbow" && curr.special !== "rainbow" && prev.color === curr.color;
+          if (!same) {
+            const runLen = r - runStart;
+            if (prev && prev.special !== "rainbow" && runLen >= 3) {
+              for (let k = runStart; k < r; k++) {
+                matchedSet.add(`${k},${c}`);
+              }
+              if (runLen >= 5) {
+                const midR = runStart + Math.floor(runLen / 2);
+                creations.push({ r: midR, c, color: prev.color, special: "rainbow" });
+              } else if (runLen === 4) {
+                const midR = runStart + 1;
+                creations.push({ r: midR, c, color: prev.color, special: "striped-h" });
+              }
+            }
+            runStart = r;
+          }
+        }
+      }
+
+      return {
+        matched: Array.from(matchedSet).map((key) => {
+          const [r, c] = key.split(",").map(Number);
+          return { r, c };
+        }),
+        creations
+      };
+    }
+
+    function hasAnyValidMove() {
+      for (let r = 0; r < BOARD_SIZE; r++) {
+        for (let c = 0; c < BOARD_SIZE; c++) {
+          const a = grid[r][c];
+          if (!a) continue;
+          if (c + 1 < BOARD_SIZE && grid[r][c + 1]) {
+            const b = grid[r][c + 1];
+            if (a.special === "rainbow" || b.special === "rainbow") return true;
+            swapValues(r, c, r, c + 1);
+            const ok = analyzeMatches().matched.length > 0;
+            swapValues(r, c, r, c + 1);
+            if (ok) return true;
+          }
+          if (r + 1 < BOARD_SIZE && grid[r + 1][c]) {
+            const b = grid[r + 1][c];
+            if (a.special === "rainbow" || b.special === "rainbow") return true;
+            swapValues(r, c, r + 1, c);
+            const ok = analyzeMatches().matched.length > 0;
+            swapValues(r, c, r + 1, c);
+            if (ok) return true;
+          }
+        }
+      }
+      return false;
+    }
+
+    function swapValues(r1, c1, r2, c2) {
+      const temp = grid[r1][c1];
+      grid[r1][c1] = grid[r2][c2];
+      grid[r2][c2] = temp;
+    }
+
+    function expandSpecialExplosions(initialTargets, targetColorForRainbow = null) {
+      const toClear = new Set(initialTargets.map(({ r, c }) => `${r},${c}`));
+      const queue = [...initialTargets];
+      const visitedSpecial = new Set();
+
+      if (targetColorForRainbow !== null) {
+        for (let r = 0; r < BOARD_SIZE; r++) {
+          for (let c = 0; c < BOARD_SIZE; c++) {
+            const item = grid[r][c];
+            if (item && item.color === targetColorForRainbow && !toClear.has(`${r},${c}`)) {
+              toClear.add(`${r},${c}`);
+              queue.push({ r, c });
+            }
+          }
+        }
+      }
+
+      while (queue.length > 0) {
+        const { r, c } = queue.shift();
+        const key = `${r},${c}`;
+        const candy = grid[r][c];
+        if (!candy || !candy.special || visitedSpecial.has(key)) continue;
+        visitedSpecial.add(key);
+
+        if (candy.special === "striped-h") {
+          for (let col = 0; col < BOARD_SIZE; col++) {
+            const k = `${r},${col}`;
+            if (!toClear.has(k)) {
+              toClear.add(k);
+              queue.push({ r, c: col });
+            }
+          }
+        } else if (candy.special === "striped-v") {
+          for (let row = 0; row < BOARD_SIZE; row++) {
+            const k = `${row},${c}`;
+            if (!toClear.has(k)) {
+              toClear.add(k);
+              queue.push({ r: row, c });
+            }
+          }
+        } else if (candy.special === "rainbow") {
+          const chosenColor = targetColorForRainbow ?? candy.color;
+          for (let row = 0; row < BOARD_SIZE; row++) {
+            for (let col = 0; col < BOARD_SIZE; col++) {
+              const item = grid[row][col];
+              const k = `${row},${col}`;
+              if (item && item.color === chosenColor && !toClear.has(k)) {
+                toClear.add(k);
+                queue.push({ r: row, c: col });
+              }
+            }
+          }
+        }
+      }
+
+      return Array.from(toClear).map((key) => {
+        const [r, c] = key.split(",").map(Number);
+        return { r, c };
+      });
+    }
+
+    // Patlama noktasında şok halkası + kıvılcım parçacıkları oluşturur
+    function spawnPopEffect(r, c, colorIndex = 0, iceCracked = false) {
+      const cellEl = boardEl.querySelector(`.cell[data-r="${r}"][data-c="${c}"]`);
+      if (!cellEl || !fxLayer) return;
+
+      const boardRect = boardEl.getBoundingClientRect();
+      const cellRect = cellEl.getBoundingClientRect();
+      const centerX = cellRect.left - boardRect.left + cellRect.width / 2;
+      const centerY = cellRect.top - boardRect.top + cellRect.height / 2;
+      const mainColor = iceCracked ? "#8ef0ff" : CANDY_FX_COLORS[colorIndex % CANDY_FX_COLORS.length];
+
+      const ring = document.createElement("div");
+      ring.className = "shockwave";
+      ring.style.left = `${centerX}px`;
+      ring.style.top = `${centerY}px`;
+      ring.style.borderColor = mainColor;
+      fxLayer.appendChild(ring);
+      setTimeout(() => ring.remove(), 460);
+
+      const sparkCount = iceCracked ? 8 : 6;
+      for (let i = 0; i < sparkCount; i++) {
+        const angle = (Math.PI * 2 * i) / sparkCount + (Math.random() - 0.5) * 0.4;
+        const dist = 22 + Math.random() * 24;
+        const dx = `${Math.cos(angle) * dist}px`;
+        const dy = `${Math.sin(angle) * dist}px`;
+
+        const spark = document.createElement("div");
+        spark.className = "spark";
+        spark.style.left = `${centerX}px`;
+        spark.style.top = `${centerY}px`;
+        spark.style.background = i % 2 === 0 ? mainColor : "#ffffff";
+        spark.style.color = mainColor;
+        spark.style.setProperty("--dx", dx);
+        spark.style.setProperty("--dy", dy);
+        fxLayer.appendChild(spark);
+        setTimeout(() => spark.remove(), 500);
+      }
+    }
+
+    function renderBoard(popSet = new Set(), dropSet = new Set(), crackedSet = new Set()) {
+      // fxLayer'ı koruyup hücreleri yenile
+      Array.from(boardEl.children).forEach((child) => {
+        if (child !== fxLayer) child.remove();
+      });
+
+      for (let r = 0; r < BOARD_SIZE; r++) {
+        for (let c = 0; c < BOARD_SIZE; c++) {
+          const cell = document.createElement("div");
+          cell.className = "cell";
+          cell.dataset.r = r;
+          cell.dataset.c = c;
+          cell.setAttribute("role", "gridcell");
+
+          const iceLayer = iceGrid[r]?.[c] || 0;
+          if (iceLayer === 1) cell.classList.add("ice-1");
+          if (iceLayer >= 2) cell.classList.add("ice-2");
+          if (crackedSet.has(`${r},${c}`)) cell.classList.add("ice-cracked");
+
+          if (selectedCell && selectedCell.r === r && selectedCell.c === c) {
+            cell.classList.add("selected");
+          }
+
+          const item = grid[r][c];
+          if (item) {
+            const candy = document.createElement("div");
+            if (item.special === "rainbow") {
+              candy.className = "candy rainbow";
+              candy.textContent = "✺";
+            } else {
+              candy.className = `candy c-${item.color}${item.special ? ` ${item.special}` : ""}`;
+              candy.textContent = CANDY_GLYPHS[item.color % CANDY_GLYPHS.length];
+            }
+            if (popSet.has(`${r},${c}`)) candy.classList.add("popping");
+            if (dropSet.has(`${r},${c}`)) candy.classList.add("dropping");
+            cell.appendChild(candy);
+          }
+
+          cell.addEventListener("pointerdown", onCellPointerDown);
+          boardEl.insertBefore(cell, fxLayer);
+        }
+      }
+    }
+
+    function updateHud() {
+      const base = LEVEL_BASE[selectedLevel];
+      const remIce = getRemainingIceCount();
+      scoreVal.textContent = score.toLocaleString("tr-TR");
+      targetVal.textContent = currentTarget.toLocaleString("tr-TR");
+      iceVal.textContent = remIce;
+      movesVal.textContent = movesLeft;
+      stageText.textContent = `Seviye ${stageLevel}`;
+      modeBadge.textContent = `${base.name} • Lv.${stageLevel}`;
+
+      if (remIce > 0) {
+        missionText.textContent = `❄️ Buzların Hepsini Parçala, Seviye Yükselt! (${remIce} kaldı)`;
+      } else {
+        missionText.textContent = `✨ Tüm Buzlar Parçalandı! Hedef: ${currentTarget.toLocaleString("tr-TR")} Puan`;
+      }
+
+      const iceTotalInitial = Math.max(1, remIce);
+      const scorePct = Math.min(100, (score / currentTarget) * 100);
+      progressBar.style.width = `${Math.round(scorePct)}%`;
+    }
+
+    function delay(ms) {
+      return new Promise((resolve) => setTimeout(resolve, ms));
+    }
+
+    async function resolveBoardLoop(initialSpecialTrigger = null, initialBanner = "") {
+      let combo = 1;
+      let pendingRainbowColor = initialSpecialTrigger?.rainbowColor ?? null;
+      let forcedTargets = initialSpecialTrigger?.targets ?? null;
+      let bannerShown = initialBanner;
+
+      while (true) {
+        const { matched, creations } = analyzeMatches();
+        const baseTargets = forcedTargets ? forcedTargets : matched;
+        forcedTargets = null;
+
+        if (baseTargets.length === 0 && pendingRainbowColor === null) break;
+
+        const allCleared = expandSpecialExplosions(baseTargets, pendingRainbowColor);
+        pendingRainbowColor = null;
+
+        const creationMap = new Map();
+        for (const cr of creations) {
+          creationMap.set(`${cr.r},${cr.c}`, cr);
+        }
+
+        const popSet = new Set();
+        const crackedSet = new Set();
+        let iceBrokenThisStep = 0;
+
+        for (const { r, c } of allCleared) {
+          const k = `${r},${c}`;
+          const item = grid[r][c];
+          const hadIce = iceGrid[r][c] > 0;
+
+          if (!creationMap.has(k)) {
+            popSet.add(k);
+            spawnPopEffect(r, c, item ? item.color : 0, hadIce);
+          } else if (hadIce) {
+            spawnPopEffect(r, c, item ? item.color : 0, true);
+          }
+
+          if (hadIce) {
+            iceGrid[r][c] -= 1;
+            iceBrokenThisStep++;
+            crackedSet.add(k);
+          }
+        }
+
+        const specialBonus = creations.length * 120;
+        const earned = allCleared.length * 45 * combo + iceBrokenThisStep * 75 + specialBonus;
+        score += earned;
+        updateHud();
+
+        if (iceBrokenThisStep > 0) {
+          playTone(880, 0.12, "sine", 0);
+          playTone(1174, 0.16, "triangle", 0.06);
+        } else {
+          playTone(520 + combo * 95, 0.14, "triangle");
+        }
+
+        if (bannerShown) {
+          statusBanner.textContent = `${bannerShown} +${earned} puan`;
+          bannerShown = "";
+        } else if (creations.length > 0) {
+          const hasRainbow = creations.some((x) => x.special === "rainbow");
+          statusBanner.textContent = hasRainbow
+            ? `✺ GÖKKUŞAĞI BOMBASI OLUŞTU! +${earned} puan`
+            : `⚡ ÇİZGİLİ ŞEKER OLUŞTU! +${earned} puan`;
+        } else if (iceBrokenThisStep > 0 && combo > 1) {
+          statusBanner.textContent = `🧊🔥 ${combo}x Kombo + ${iceBrokenThisStep} buz parçalandı! +${earned}`;
+        } else if (iceBrokenThisStep > 0) {
+          statusBanner.textContent = `🧊 ${iceBrokenThisStep} buz parçalandı! +${earned} puan`;
+        } else if (combo > 1) {
+          statusBanner.textContent = `🔥 ${combo}x Zincir Kombo! +${earned} puan`;
+        } else {
+          statusBanner.textContent = `✨ ${allCleared.length} top patladı! +${earned} puan`;
+        }
+
+        renderBoard(popSet, new Set(), crackedSet);
+        await delay(250);
+
+        for (const { r, c } of allCleared) {
+          const k = `${r},${c}`;
+          if (creationMap.has(k)) {
+            const cr = creationMap.get(k);
+            grid[r][c] = makeCandy(cr.color, cr.special);
+          } else {
+            grid[r][c] = null;
+          }
+        }
+
+        const dropSet = new Set();
+        for (let c = 0; c < BOARD_SIZE; c++) {
+          let writeRow = BOARD_SIZE - 1;
+          for (let r = BOARD_SIZE - 1; r >= 0; r--) {
+            if (grid[r][c] !== null) {
+              if (writeRow !== r) {
+                grid[writeRow][c] = grid[r][c];
+                grid[r][c] = null;
+                dropSet.add(`${writeRow},${c}`);
+              }
+              writeRow--;
+            }
+          }
+          for (let r = writeRow; r >= 0; r--) {
+            grid[r][c] = makeCandy(randomColor(currentColors), null);
+            dropSet.add(`${r},${c}`);
+          }
+        }
+
+        renderBoard(new Set(), dropSet, new Set());
+        await delay(270);
+        combo++;
+      }
+
+      if (!hasAnyValidMove()) {
+        statusBanner.textContent = "🔄 Yeni hamle kalmadı, buzlar korunarak karıştırılıyor...";
+        await delay(400);
+        grid = initBoardData(currentColors);
+        renderBoard(
+          new Set(),
+          new Set(
+            Array.from({ length: BOARD_SIZE * BOARD_SIZE }, (_, idx) => {
+              const r = Math.floor(idx / BOARD_SIZE);
+              const c = idx % BOARD_SIZE;
+              return `${r},${c}`;
+            })
+          )
+        );
+      }
+    }
+
+    async function handleSwap(r1, c1, r2, c2) {
+      if (isBusy) return;
+      const isAdjacent = Math.abs(r1 - r2) + Math.abs(c1 - c2) === 1;
+      if (!isAdjacent) return;
+
+      isBusy = true;
+      selectedCell = null;
+      swapValues(r1, c1, r2, c2);
+      renderBoard();
+      playTone(440, 0.08, "sine");
+
+      const first = grid[r1][c1];
+      const second = grid[r2][c2];
+      const { matched } = analyzeMatches();
+
+      if (first?.special === "rainbow" || second?.special === "rainbow") {
+        movesLeft = Math.max(0, movesLeft - 1);
+        updateHud();
+
+        let bombPos = null;
+        let targetColor = null;
+        if (first?.special === "rainbow" && second) {
+          bombPos = { r: r1, c: c1 };
+          targetColor = second.color;
+        } else if (second?.special === "rainbow" && first) {
+          bombPos = { r: r2, c: c2 };
+          targetColor = first.color;
+        }
+
+        await resolveBoardLoop(
+          { targets: bombPos ? [bombPos] : [], rainbowColor: targetColor },
+          "✺ GÖKKUŞAĞI PATLAMASI!"
+        );
+        isBusy = false;
+        checkGameEnd();
+        return;
+      }
+
+      const directSpecialTargets = [];
+      if (first?.special === "striped-h" || first?.special === "striped-v") {
+        directSpecialTargets.push({ r: r1, c: c1 });
+      }
+      if (second?.special === "striped-h" || second?.special === "striped-v") {
+        directSpecialTargets.push({ r: r2, c: c2 });
+      }
+
+      if (matched.length === 0 && directSpecialTargets.length === 0) {
+        await delay(180);
+        swapValues(r1, c1, r2, c2);
+        renderBoard();
+        const cellEl = boardEl.querySelector(`.cell[data-r="${r2}"][data-c="${c2}"]`);
+        if (cellEl) {
+          cellEl.classList.add("shake");
+          setTimeout(() => cellEl.classList.remove("shake"), 300);
+        }
+        playTone(210, 0.14, "sawtooth");
+        statusBanner.textContent = "Bu hamle eşleşme oluşturmadı!";
+        isBusy = false;
+        return;
+      }
+
+      movesLeft = Math.max(0, movesLeft - 1);
+      updateHud();
+
+      const combinedInitial = [...matched, ...directSpecialTargets];
+      await resolveBoardLoop(
+        directSpecialTargets.length > 0 ? { targets: combinedInitial, rainbowColor: null } : null,
+        directSpecialTargets.length > 0 ? "⚡ ÇİZGİLİ ŞEKER TETİKLENDİ!" : ""
+      );
+
+      isBusy = false;
+      checkGameEnd();
+    }
+
+    function checkGameEnd() {
+      const remIce = getRemainingIceCount();
+
+      // Tüm buzlar parçalandığında seviye yükseltme ekranını aç
+      if (remIce === 0) {
+        playTone(784, 0.15, "triangle", 0);
+        playTone(1046, 0.22, "triangle", 0.13);
+        const nextStage = stageLevel + 1;
+        const nextNote =
+          selectedLevel === "easy"
+            ? `Basit modda Seviye ${nextStage} biraz daha zorlaşıyor (${nextStage >= 2 ? "5-6 renk ve daha fazla buz" : "yeni hedef"})!`
+            : `Seviye ${nextStage} seni bekliyor — daha fazla buz ve daha yüksek hedef!`;
+
+        showLevelUpModal(
+          "❄️ Tüm Buzlar Parçalandı!",
+          `Harika iş! ${score.toLocaleString("tr-TR")} puan topladın ve tüm buzları kırdın. ${nextNote}`
+        );
+        return;
+      }
+
+      if (movesLeft <= 0) {
+        playTone(260, 0.25, "sawtooth", 0);
+        showGameOverModal(
+          "💫 Hamleler Bitti",
+          `${score.toLocaleString("tr-TR")} puan topladın ve ${remIce} buz katmanı kaldı. Bu seviyeyi tekrar deneyelim!`
+        );
+      }
+    }
+
+    function showLevelUpModal(title, desc) {
+      modalTitle.textContent = title;
+      modalDesc.textContent = desc;
+      modalActions.innerHTML = `
+        <button type="button" class="btn-primary" id="advanceStageBtn">Seviye Yükselt (Lv.${stageLevel + 1})</button>
+        <button type="button" class="btn-ghost" id="modalMenuBtn">Seviye Seç</button>
+      `;
+      endModal.classList.add("show");
+      document.getElementById("advanceStageBtn").addEventListener("click", () => {
+        hideModal();
+        startStage(selectedLevel, stageLevel + 1, true);
+      });
+      document.getElementById("modalMenuBtn").addEventListener("click", returnToMenu);
+    }
+
+    function showGameOverModal(title, desc) {
+      modalTitle.textContent = title;
+      modalDesc.textContent = desc;
+      modalActions.innerHTML = `
+        <button type="button" class="btn-primary" id="retryStageBtn">Bu Seviyeyi Tekrarla</button>
+        <button type="button" class="btn-ghost" id="modalMenuBtn">Seviye Seç</button>
+      `;
+      endModal.classList.add("show");
+      document.getElementById("retryStageBtn").addEventListener("click", () => {
+        hideModal();
+        startStage(selectedLevel, stageLevel, false);
+      });
+      document.getElementById("modalMenuBtn").addEventListener("click", returnToMenu);
+    }
+
+    function hideModal() {
+      endModal.classList.remove("show");
+    }
+
+    // Kaydırırken seçili topun canlı hareketi
+    function onCellPointerDown(e) {
+      if (isBusy) return;
+      const cell = e.currentTarget;
+      const r = Number(cell.dataset.r);
+      const c = Number(cell.dataset.c);
+      const candyEl = cell.querySelector(".candy");
+      if (!candyEl) return;
+
+      cell.setPointerCapture(e.pointerId);
+      cell.classList.add("dragging-cell");
+      candyEl.classList.add("live-drag");
+
+      dragState = {
+        r,
+        c,
+        pointerId: e.pointerId,
+        startX: e.clientX,
+        startY: e.clientY,
+        cellEl: cell,
+        candyEl
+      };
+
+      const onMove = (ev) => {
+        if (!dragState || ev.pointerId !== dragState.pointerId) return;
+        const cellSize = cell.getBoundingClientRect().width || 52;
+        const maxOffset = cellSize * 0.62;
+        const rawDx = ev.clientX - dragState.startX;
+        const rawDy = ev.clientY - dragState.startY;
+
+        let moveX = 0;
+        let moveY = 0;
+        if (Math.abs(rawDx) >= Math.abs(rawDy)) {
+          moveX = Math.max(-maxOffset, Math.min(maxOffset, rawDx));
+          moveY = rawDy * 0.15;
+        } else {
+          moveY = Math.max(-maxOffset, Math.min(maxOffset, rawDy));
+          moveX = rawDx * 0.15;
+        }
+
+        dragState.candyEl.style.transform = `translate(${moveX}px, ${moveY}px) scale(1.12)`;
+      };
+
+      const cleanupDrag = (ev) => {
+        if (!dragState || ev.pointerId !== dragState.pointerId) return;
+        cell.removeEventListener("pointermove", onMove);
+        cell.removeEventListener("pointerup", cleanupDrag);
+        cell.removeEventListener("pointercancel", cleanupDrag);
+
+        const dx = ev.clientX - dragState.startX;
+        const dy = ev.clientY - dragState.startY;
+        const threshold = 22;
+
+        dragState.candyEl.classList.remove("live-drag");
+        dragState.candyEl.style.transform = "";
+        dragState.cellEl.classList.remove("dragging-cell");
+
+        const startR = dragState.r;
+        const startC = dragState.c;
+        dragState = null;
+
+        if (Math.abs(dx) > threshold || Math.abs(dy) > threshold) {
+          let targetR = startR;
+          let targetC = startC;
+          if (Math.abs(dx) > Math.abs(dy)) {
+            targetC += dx > 0 ? 1 : -1;
+          } else {
+            targetR += dy > 0 ? 1 : -1;
+          }
+          if (targetR >= 0 && targetR < BOARD_SIZE && targetC >= 0 && targetC < BOARD_SIZE) {
+            handleSwap(startR, startC, targetR, targetC);
+          }
+          return;
+        }
+
+        // Kısa dokunuşta tıklama ile seç/takasla desteği
+        if (!selectedCell) {
+          selectedCell = { r: startR, c: startC };
+          playTone(580, 0.06, "sine");
+          renderBoard();
+        } else if (selectedCell.r === startR && selectedCell.c === startC) {
+          selectedCell = null;
+          renderBoard();
+        } else if (Math.abs(selectedCell.r - startR) + Math.abs(selectedCell.c - startC) === 1) {
+          handleSwap(selectedCell.r, selectedCell.c, startR, startC);
+        } else {
+          selectedCell = { r: startR, c: startC };
+          playTone(580, 0.06, "sine");
+          renderBoard();
+        }
+      };
+
+      cell.addEventListener("pointermove", onMove);
+      cell.addEventListener("pointerup", cleanupDrag);
+      cell.addEventListener("pointercancel", cleanupDrag);
+    }
+
+    function startStage(levelKey = selectedLevel, stage = 1, keepScore = false) {
+      selectedLevel = levelKey;
+      stageLevel = stage;
+      const cfg = buildStageConfig(selectedLevel, stageLevel);
+
+      currentColors = cfg.colors;
+      currentTarget = cfg.target;
+      movesLeft = cfg.moves;
+      if (!keepScore) {
+        score = 0;
+      }
+
+      isBusy = false;
+      selectedCell = null;
+      dragState = null;
+      hideModal();
+
+      iceGrid = cfg.iceMatrix;
+      grid = initBoardData(currentColors);
+      if (!hasAnyValidMove()) {
+        grid = initBoardData(currentColors);
+      }
+
+      const remIce = getRemainingIceCount();
+      statusBanner.textContent =
+        stageLevel > 1 && selectedLevel === "easy"
+          ? `📈 Basit Mod Seviye ${stageLevel}: Zorluk arttı! ${remIce} buz parçala!`
+          : `❄️ Buzların hepsini parçala, seviye yükselt! (${remIce} buz)`;
+
+      updateHud();
+      renderBoard();
+
+      startScreen.classList.add("hidden");
+      gameScreen.classList.add("active");
+      playTone(620, 0.12, "triangle");
+    }
+
+    function returnToMenu() {
+      hideModal();
+      isBusy = false;
+      selectedCell = null;
+      dragState = null;
+      gameScreen.classList.remove("active");
+      startScreen.classList.remove("hidden");
+    }
+
+    document.querySelectorAll(".level-card").forEach((card) => {
+      card.addEventListener("click", () => {
+        document.querySelectorAll(".level-card").forEach((c) => c.classList.remove("selected"));
+        card.classList.add("selected");
+        selectedLevel = card.dataset.level;
+        playTone(500, 0.07, "sine");
+      });
+    });
+
+    document.getElementById("playBtn").addEventListener("click", () => startStage(selectedLevel, 1, false));
+    document.getElementById("restartBtn").addEventListener("click", () => startStage(selectedLevel, stageLevel, false));
+    document.getElementById("menuBtn").addEventListener("click", returnToMenu);
+    document.getElementById("soundToggleBtnStart").addEventListener("click", toggleSound);
+    document.getElementById("soundToggleBtnGame").addEventListener("click", toggleSound);
+
+    createFloatingCandies();
+    updateSoundButtons();
+  </script>
+</body>
+</html>
